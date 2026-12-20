@@ -346,9 +346,18 @@ function schedule() {
 function draw() {
   const p = photos[cur];
   if (!p) return;
-  if (view.width !== p.w || view.height !== p.h) { view.width = p.w; view.height = p.h; }
-  vctx.drawImage(renderPhoto(p, true, currentName()), 0, 0);
+  // Pad the editor canvas so corner handles dragged outside the photo stay visible and grabbable.
+  const [px, py] = viewPad(p);
+  const W = p.w + 2 * px, H = p.h + 2 * py;
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  vctx.fillStyle = '#0c0c10';
+  vctx.fillRect(0, 0, W, H);
+  vctx.drawImage(renderPhoto(p, false, currentName()), px, py);
+  if ($('guides').checked) {
+    vctx.save(); vctx.translate(px, py); drawOverlay(vctx, p); vctx.restore();
+  }
 }
+function viewPad(p) { return [Math.round(p.w * 0.25), Math.round(p.h * 0.25)]; }
 
 /* ---------- auto-detect ---------- */
 
@@ -519,7 +528,7 @@ function defaultQuad(p) {
 
 function runDetect(p) {
   const q = detectBoard(p);
-  if (q) { p.quad = q; p.aspect = clampAspect(quadAspect(q)); }
+  if (q) { p.quad = q.map(([x, y]) => [Math.max(-p.w * 0.2, Math.min(p.w * 1.2, x)), Math.max(-p.h * 0.2, Math.min(p.h * 1.2, y))]); p.aspect = clampAspect(quadAspect(q)); }
   else { p.quad = defaultQuad(p); p.aspect = 1.414; }
   return !!q;
 }
@@ -584,7 +593,8 @@ $('rotate').addEventListener('click', () => {
 
 function toImage(ev) {
   const r = view.getBoundingClientRect();
-  return [((ev.clientX - r.left) / r.width) * view.width, ((ev.clientY - r.top) / r.height) * view.height];
+  const [px, py] = viewPad(photos[cur]);
+  return [((ev.clientX - r.left) / r.width) * view.width - px, ((ev.clientY - r.top) / r.height) * view.height - py];
 }
 view.addEventListener('pointerdown', (ev) => {
   const p = photos[cur]; if (!p) return;
