@@ -3,23 +3,45 @@
 
 const $ = (id) => document.getElementById(id);
 
-const FONTS = [
-  ['Caveat', 'caveat-latin-400-normal.woff2'],
-  ['Reenie Beanie', 'reenie-beanie-latin-400-normal.woff2'],
-  ['Nanum Pen Script', 'nanum-pen-script-latin-400-normal.woff2'],
-  ['Shadows Into Light', 'shadows-into-light-latin-400-normal.woff2'],
-  ['Covered By Your Grace', 'covered-by-your-grace-latin-400-normal.woff2'],
-  ['Homemade Apple', 'homemade-apple-latin-400-normal.woff2'],
-  ['Indie Flower', 'indie-flower-latin-400-normal.woff2'],
-  ['Gloria Hallelujah', 'gloria-hallelujah-latin-400-normal.woff2'],
-  ['Patrick Hand', 'patrick-hand-latin-400-normal.woff2'],
-  ['Permanent Marker', 'permanent-marker-latin-400-normal.woff2'],
-  ['Rock Salt', 'rock-salt-latin-400-normal.woff2'],
-];
+const FONT_FILES = `architects-daughter caveat caveat-brush cedarville-cursive covered-by-your-grace crafty-girls dekko delicious-handrawn gaegu gloria-hallelujah gochi-hand handlee homemade-apple indie-flower just-another-hand kalam kristi la-belle-aurore loved-by-the-king mansalva marck-script mynerve nanum-brush-script nanum-pen-script neucha nothing-you-could-do over-the-rainbow patrick-hand permanent-marker rancho reenie-beanie rock-salt schoolbell sedgwick-ave shadows-into-light short-stack sriracha sue-ellen-francisco swanky-and-moo-moo waiting-for-the-sunrise walter-turncoat zeyada`.split(' ');
+const FONT_NAMES = { 'nanum-pen-script': 'Nanum Pen Script', 'nanum-brush-script': 'Nanum Brush Script', 'la-belle-aurore': 'La Belle Aurore', 'mynerve': 'Mynerve' };
+const FONTS = FONT_FILES.map((f) => [FONT_NAMES[f] || f.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), `${f}-latin-400-normal.woff2`]);
 
 const view = $('view');
 const vctx = view.getContext('2d');
 const photos = []; // {name, img, w, h, quad, aspect}
+let selName = 0;
+const assign = []; // name index -> photo index (default: cycle through photos)
+const getNames = () => $('names').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+const currentName = () => getNames()[selName] || '';
+const photoFor = (k) => (photos.length ? (assign[k] ?? k % photos.length) : -1);
+function clampSel() { selName = Math.max(0, Math.min(selName, getNames().length - 1)); }
+function syncPreviewPhoto() {
+  const i = photoFor(selName);
+  if (i >= 0 && i !== cur) select(i);
+}
+function renderNameList() {
+  const box = $('nameList');
+  box.textContent = '';
+  getNames().forEach((n, k) => {
+    const row = document.createElement('div');
+    row.className = 'nameRow' + (k === selName ? ' active' : '');
+    const label = document.createElement('span');
+    label.className = 'n'; label.textContent = `${k + 1}. ${n}`;
+    row.appendChild(label);
+    if (photos.length) {
+      const sel = document.createElement('select');
+      sel.title = 'Photo for this name';
+      photos.forEach((_, i) => sel.add(new Option('photo ' + (i + 1), i)));
+      sel.value = photoFor(k);
+      sel.addEventListener('click', (e) => e.stopPropagation());
+      sel.addEventListener('change', () => { assign[k] = +sel.value; selName = k; syncPreviewPhoto(); renderNameList(); schedule(); });
+      row.appendChild(sel);
+    }
+    row.addEventListener('click', () => { selName = k; renderNameList(); updateFontPreviews(); syncPreviewPhoto(); schedule(); });
+    box.appendChild(row);
+  });
+}
 let cur = -1;
 let dragging = -1;
 let raf = 0;
@@ -27,12 +49,31 @@ let baseCache = null; // {photo, data:ImageData} full-res pixels of current phot
 
 /* ---------- fonts ---------- */
 
-const fontSel = $('font');
+const fontList = $('fontList');
+const fontLabels = [];
+function addFontItem(name) {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'fontItem'; btn.dataset.font = name;
+  btn.innerHTML = '<span class="prev"></span><span class="fn"></span>';
+  btn.querySelector('.prev').style.fontFamily = `"${name}", cursive`;
+  btn.querySelector('.fn').textContent = name;
+  btn.addEventListener('click', () => { $('font').value = name; markFont(); schedule(); });
+  fontList.appendChild(btn);
+  fontLabels.push(btn);
+}
+function markFont() {
+  for (const b of fontLabels) b.classList.toggle('active', b.dataset.font === $('font').value);
+}
+function updateFontPreviews() {
+  const txt = currentName() || 'Your Name';
+  for (const b of fontLabels) b.querySelector('.prev').textContent = txt;
+}
 for (const [name, file] of FONTS) {
+  addFontItem(name);
   const f = new FontFace(name, `url(fonts/${file})`);
   f.load().then((ff) => { document.fonts.add(ff); schedule(); }).catch(() => {});
-  fontSel.add(new Option(name, name));
 }
+markFont();
 $('fontFile').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -40,20 +81,19 @@ $('fontFile').addEventListener('change', async (e) => {
   const ff = new FontFace(name, await file.arrayBuffer());
   await ff.load();
   document.fonts.add(ff);
-  fontSel.add(new Option(name, name));
-  fontSel.value = name;
+  addFontItem(name);
+  $('font').value = name; markFont(); updateFontPreviews();
   schedule();
 });
 
 /* ---------- settings ---------- */
 
-const ranges = ['size', 'leading', 'cols', 'tilt', 'wobble', 'opacity', 'ox', 'oy', 'margin'];
+const ranges = ['size', 'leading', 'bold', 'tilt', 'wobble', 'opacity', 'ox', 'oy', 'margin'];
 function S() {
   const g = (id) => $(id).value;
   return {
-    names: $('names').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
     font: g('font'), color: g('color'),
-    size: +g('size'), leading: +g('leading'), cols: +g('cols'), align: g('align'),
+    size: +g('size'), leading: +g('leading'), bold: +g('bold'), align: g('align'),
     tilt: +g('tilt'), wobble: +g('wobble'), opacity: +g('opacity'),
     ox: +g('ox'), oy: +g('oy'), margin: +g('margin'),
     shrink: $('shrink').checked,
@@ -66,6 +106,8 @@ for (const el of document.querySelectorAll('#panel input, #panel select, #panel 
   el.addEventListener('input', () => {
     if (el.id === 'aspect' && photos[cur]) photos[cur].aspect = Math.max(0.2, +el.value || 1.414);
     syncOutputs();
+    if (el.id === 'names') { clampSel(); renderNameList(); updateFontPreviews(); }
+    syncPreviewPhoto();
     schedule();
   });
 }
@@ -115,34 +157,43 @@ function rng(seed) {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-// Draw the names on a flat canvas of size W x H (H is the board height).
-function drawFlat(W, H, s) {
+// Draw one name on a flat canvas of size W x H (H is the board height).
+function drawFlat(W, H, s, name) {
   const c = document.createElement('canvas');
   c.width = Math.round(W); c.height = Math.round(H);
   const ctx = c.getContext('2d');
-  const names = s.names;
-  if (!names.length) return c;
+  if (!name) return c;
 
-  const cols = Math.min(s.cols, names.length);
-  const perCol = Math.ceil(names.length / cols);
   const m = (s.margin / 100) * H;
   const availW = W - 2 * m;
   const availH = H - 2 * m;
-  const colW = availW / cols;
   let size = (s.size / 100) * H;
-
   const fontStr = (px) => `${px}px "${s.font}"`;
-  const measureMax = (px) => {
+
+  // wrap on spaces when a line is wider than the board
+  const wrap = (px) => {
     ctx.font = fontStr(px);
-    let mx = 0;
-    for (const n of names) mx = Math.max(mx, ctx.measureText(n).width);
-    return mx;
+    const words = name.split(/\s+/);
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (line && ctx.measureText(t).width > availW) { lines.push(line); line = w; } else line = t;
+    }
+    lines.push(line);
+    return lines;
   };
+  let lines = wrap(size);
   if (s.shrink) {
-    const hNeeded = perCol * size * s.leading;
-    if (hNeeded > availH) size *= availH / hNeeded;
-    const wNeeded = measureMax(size);
-    if (wNeeded > colW * 0.98) size *= (colW * 0.98) / wNeeded;
+    for (let i = 0; i < 12; i++) {
+      ctx.font = fontStr(size);
+      const wMax = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      const hNeed = lines.length * size * s.leading;
+      const k = Math.min(1, availW / wMax, availH / hNeed);
+      if (k >= 0.999) break;
+      size *= k;
+      lines = wrap(size);
+    }
   }
 
   ctx.save();
@@ -150,29 +201,29 @@ function drawFlat(W, H, s) {
   ctx.rotate((s.tilt * Math.PI) / 180);
   ctx.translate(-W / 2, -H / 2);
   ctx.fillStyle = s.color;
+  ctx.strokeStyle = s.color;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = fontStr(size);
 
-  const blockH = Math.min(perCol, names.length) * size * s.leading;
+  const blockH = lines.length * size * s.leading;
   const top = m + (availH - blockH) / 2;
-  names.forEach((n, i) => {
-    const col = Math.floor(i / perCol);
-    const row = i % perCol;
-    const r = rng(hash(n + i));
+  const r = rng(hash(name));
+  lines.forEach((ln, row) => {
     const jr = (r() - 0.5) * 2, jx = (r() - 0.5) * 2, jy = (r() - 0.5) * 2, js = (r() - 0.5) * 2;
     const w = s.wobble;
-    const px = size * (1 + js * 0.05 * w);
+    const px = size * (1 + js * 0.04 * w);
     ctx.font = fontStr(px);
-    const tw = ctx.measureText(n).width;
-    const cx0 = m + col * colW;
-    let x = cx0;
-    if (s.align === 'center') x = cx0 + (colW - tw) / 2;
-    else if (s.align === 'right') x = cx0 + colW - tw;
+    ctx.lineWidth = px * 0.025 * s.bold;
+    const tw = ctx.measureText(ln).width;
+    let x = m;
+    if (s.align === 'center') x = m + (availW - tw) / 2;
+    else if (s.align === 'right') x = m + availW - tw;
     const y = top + row * size * s.leading + size * 0.8;
     ctx.save();
-    ctx.translate(x + tw / 2 + jx * size * 0.15 * w, y + jy * size * 0.08 * w);
+    ctx.translate(x + tw / 2 + jx * size * 0.1 * w, y + jy * size * 0.06 * w);
     ctx.rotate((jr * 1.6 * w * Math.PI) / 180);
-    ctx.fillText(n, -tw / 2, 0);
+    ctx.fillText(ln, -tw / 2, 0);
+    if (ctx.lineWidth > 0.01) ctx.strokeText(ln, -tw / 2, 0);
     ctx.restore();
   });
   ctx.restore();
@@ -220,23 +271,23 @@ function warpOnto(out, w, h, quad, flat, opacity) {
   }
 }
 
-function buildFlat(p, s) {
+function buildFlat(p, s, name) {
   const longest = Math.max(dist(p.quad[0], p.quad[1]), dist(p.quad[3], p.quad[2]));
   const Wf = Math.min(3000, Math.max(600, longest * 1.4));
   const Hf = Wf / p.aspect;
-  return drawFlat(Wf, Hf, s);
+  return drawFlat(Wf, Hf, s, name);
 }
 
 // Render onto a fresh canvas of the photo size. Returns the canvas.
-function renderPhoto(p, overlay) {
+function renderPhoto(p, overlay, name) {
   const c = document.createElement('canvas');
   c.width = p.w; c.height = p.h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(p.img, 0, 0);
   const s = S();
-  if (s.names.length) {
+  if (name) {
     const data = ctx.getImageData(0, 0, p.w, p.h);
-    warpOnto(data, p.w, p.h, p.quad, buildFlat(p, s), s.opacity);
+    warpOnto(data, p.w, p.h, p.quad, buildFlat(p, s, name), s.opacity);
     ctx.putImageData(data, 0, 0);
   }
   if (overlay && $('guides').checked) drawOverlay(ctx, p);
@@ -278,7 +329,7 @@ function draw() {
   const p = photos[cur];
   if (!p) return;
   if (view.width !== p.w || view.height !== p.h) { view.width = p.w; view.height = p.h; }
-  vctx.drawImage(renderPhoto(p, true), 0, 0);
+  vctx.drawImage(renderPhoto(p, true, currentName()), 0, 0);
 }
 
 /* ---------- auto-detect ---------- */
@@ -484,12 +535,13 @@ $('file').addEventListener('change', async (e) => {
     const th = document.createElement('img');
     th.src = url; th.title = file.name;
     const idx = photos.length - 1;
-    th.addEventListener('click', () => select(idx));
+    th.addEventListener('click', () => { assign[selName] = idx; select(idx); renderNameList(); });
     $('thumbs').appendChild(th);
-    if (cur < 0) select(idx);
+    if (cur < 0) select(photoFor(selName) >= 0 ? photoFor(selName) : idx);
   }
   e.target.value = '';
-  if (cur >= 0) select(photos.length - files.length >= 0 && cur < 0 ? 0 : cur);
+  renderNameList();
+  syncPreviewPhoto();
 });
 
 $('detect').addEventListener('click', () => {
@@ -537,19 +589,63 @@ view.addEventListener('pointercancel', endDrag);
 
 /* ---------- export ---------- */
 
-function save(p) {
-  return new Promise((res) => {
-    renderPhoto(p, false).toBlob((blob) => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${p.name}-fansign.png`;
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); res(); }, 300);
-    }, 'image/png');
-  });
+const safe = (t) => t.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || 'name';
+const fileFor = (k, n) => `${String(k + 1).padStart(2, '0')}-${safe(n)}.png`;
+const toBlob = (c) => new Promise((res) => c.toBlob(res, 'image/png'));
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$('download').addEventListener('click', () => { if (photos[cur]) save(photos[cur]); });
-$('downloadAll').addEventListener('click', async () => { for (const p of photos) await save(p); });
+
+// minimal store-only ZIP writer
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function makeZip(files) { // [{name, data:Uint8Array}]
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, f.data.length, true); lh.setUint32(22, f.data.length, true); lh.setUint16(26, nm.length, true);
+    parts.push(lh.buffer, nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, f.data.length, true); ch.setUint32(24, f.data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, offset, true);
+    central.push(ch.buffer, nm);
+    offset += 30 + nm.length + f.data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+}
+
+$('download').addEventListener('click', async () => {
+  const k = selName, n = getNames()[k], p = photos[photoFor(k)];
+  if (n && p) download(await toBlob(renderPhoto(p, false, n)), fileFor(k, n));
+});
+$('downloadAll').addEventListener('click', async () => {
+  const names = getNames();
+  if (!names.length || !photos.length) return;
+  const btn = $('downloadAll'), label = btn.textContent;
+  btn.disabled = true;
+  const files = [];
+  for (let k = 0; k < names.length; k++) {
+    btn.textContent = `Rendering ${k + 1}/${names.length}...`;
+    await new Promise((r) => setTimeout(r, 0));
+    const blob = await toBlob(renderPhoto(photos[photoFor(k)], false, names[k]));
+    files.push({ name: fileFor(k, names[k]), data: new Uint8Array(await blob.arrayBuffer()) });
+  }
+  download(makeZip(files), 'fansign.zip');
+  btn.textContent = label; btn.disabled = false;
+});
 
 // exposed for testing
 window.__fansign = { photos, S, renderPhoto, detectBoard, select, get cur() { return cur; } };
+renderNameList();
+updateFontPreviews();

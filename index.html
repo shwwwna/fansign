@@ -17,12 +17,13 @@
   </section>
 
   <section>
-    <h2>Names</h2>
-    <textarea id="names" rows="8" placeholder="One name per line">Aiko
+    <h2>Names <span class="hint" style="text-transform:none;letter-spacing:0">(1 line = 1 name = 1 photo)</span></h2>
+    <textarea id="names" rows="6" placeholder="One name per line">Aiko
 Marcus
 Sofia
 Daniel
 Priya</textarea>
+    <div id="nameList"></div>
   </section>
 
   <section>
@@ -40,19 +41,18 @@ Priya</textarea>
 
   <section>
     <h2>Handwriting</h2>
-    <label>Font
-      <select id="font"></select>
-    </label>
+    <input id="font" type="hidden" value="Caveat">
+    <div id="fontList" role="listbox" aria-label="Font"></div>
     <label class="btn small" for="fontFile">Upload your own font</label>
     <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
     <label>Ink colour <input id="color" type="color" value="#1b1b2a"></label>
-    <label>Size <input id="size" type="range" min="2" max="40" step="0.5" value="11"><output></output></label>
-    <label>Line spacing <input id="leading" type="range" min="0.8" max="2.2" step="0.05" value="1.25"><output></output></label>
-    <label>Columns <input id="cols" type="range" min="1" max="4" step="1" value="1"><output></output></label>
+    <label>Size <input id="size" type="range" min="4" max="60" step="0.5" value="24"><output></output></label>
+    <label>Line spacing (wrapped names) <input id="leading" type="range" min="0.8" max="2.2" step="0.05" value="1.25"><output></output></label>
     <label>Align
       <select id="align"><option>left</option><option selected>center</option><option>right</option></select>
     </label>
     <label>Text tilt (°) <input id="tilt" type="range" min="-15" max="15" step="0.5" value="0"><output></output></label>
+    <label>Pen weight <input id="bold" type="range" min="0" max="3" step="0.1" value="0.6"><output></output></label>
     <label>Wobble <input id="wobble" type="range" min="0" max="1" step="0.05" value="0.35"><output></output></label>
     <label>Opacity <input id="opacity" type="range" min="0.3" max="1" step="0.05" value="0.92"><output></output></label>
     <label>Offset X <input id="ox" type="range" min="-50" max="50" step="1" value="0"><output></output></label>
@@ -64,7 +64,7 @@ Priya</textarea>
 
   <section>
     <button id="download" class="primary">Download PNG</button>
-    <button id="downloadAll">Download all</button>
+    <button id="downloadAll">Download all (.zip, one per name)</button>
   </section>
 </aside>
 
