@@ -3,9 +3,27 @@
 
 const $ = (id) => document.getElementById(id);
 
-const FONT_FILES = `architects-daughter caveat caveat-brush cedarville-cursive covered-by-your-grace crafty-girls dekko delicious-handrawn gaegu gloria-hallelujah gochi-hand handlee homemade-apple indie-flower just-another-hand kalam kristi la-belle-aurore loved-by-the-king mansalva marck-script mynerve nanum-brush-script nanum-pen-script neucha nothing-you-could-do over-the-rainbow patrick-hand permanent-marker rancho reenie-beanie rock-salt schoolbell sedgwick-ave shadows-into-light short-stack sriracha sue-ellen-francisco swanky-and-moo-moo waiting-for-the-sunrise walter-turncoat zeyada`.split(' ');
-const FONT_NAMES = { 'nanum-pen-script': 'Nanum Pen Script', 'nanum-brush-script': 'Nanum Brush Script', 'la-belle-aurore': 'La Belle Aurore', 'mynerve': 'Mynerve' };
-const FONTS = FONT_FILES.map((f) => [FONT_NAMES[f] || f.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), `${f}-latin-400-normal.woff2`]);
+const FONTS = [
+  // [label, file]
+  ['Architect', 'amatic-sc-latin-400-normal.woff2'],
+  ['Architect Bold', 'amatic-sc-latin-700-normal.woff2'],
+  ['Architect Caps', 'patrick-hand-sc-latin-400-normal.woff2'],
+  ['Draftsman', 'annie-use-your-telescope-latin-400-normal.woff2'],
+  ['Neat Print', 'patrick-hand-latin-400-normal.woff2'],
+  ['Kalam', 'kalam-latin-400-normal.woff2'],
+  ['Mynerve', 'mynerve-latin-400-normal.woff2'],
+  ['Marker Print', 'covered-by-your-grace-latin-400-normal.woff2'],
+  ['Caveat', 'caveat-latin-400-normal.woff2'],
+  ['Reenie Beanie', 'reenie-beanie-latin-400-normal.woff2'],
+  ['Nothing You Could Do', 'nothing-you-could-do-latin-400-normal.woff2'],
+  ['Zeyada', 'zeyada-latin-400-normal.woff2'],
+  ['Cedarville Cursive', 'cedarville-cursive-latin-400-normal.woff2'],
+  ['La Belle Aurore', 'la-belle-aurore-latin-400-normal.woff2'],
+  ['Oooh Baby', 'oooh-baby-latin-400-normal.woff2'],
+  ['Sue Ellen Francisco', 'sue-ellen-francisco-latin-400-normal.woff2'],
+  ['Sedgwick Ave', 'sedgwick-ave-latin-400-normal.woff2'],
+  ['Permanent Marker', 'permanent-marker-latin-400-normal.woff2'],
+];
 
 const view = $('view');
 const vctx = view.getContext('2d');
