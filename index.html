@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fansign</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="panel">
+  <h1>fansign</h1>
+
+  <section>
+    <label class="btn" for="file">Choose photo(s)</label>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <div id="thumbs"></div>
+  </section>
+
+  <section>
+    <h2>Names</h2>
+    <textarea id="names" rows="8" placeholder="One name per line">Aiko
+Marcus
+Sofia
+Daniel
+Priya</textarea>
+  </section>
+
+  <section>
+    <h2>Board</h2>
+    <div class="row">
+      <button id="detect">Auto-detect</button>
+      <button id="resetQuad">Reset</button>
+    </div>
+    <button id="rotate" style="width:100%;margin-top:6px">Rotate text 90°</button>
+    <label>Paper aspect (w / h)
+      <input id="aspect" type="number" step="0.01" min="0.2" max="5" value="1.414">
+    </label>
+    <p class="hint">Drag the 4 corner handles to fit the board. A4/Letter landscape is about 1.41 / 1.29.</p>
+  </section>
+
+  <section>
+    <h2>Handwriting</h2>
+    <label>Font
+      <select id="font"></select>
+    </label>
+    <label class="btn small" for="fontFile">Upload your own font</label>
+    <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+    <label>Ink colour <input id="color" type="color" value="#1b1b2a"></label>
+    <label>Size <input id="size" type="range" min="2" max="40" step="0.5" value="11"><output></output></label>
+    <label>Line spacing <input id="leading" type="range" min="0.8" max="2.2" step="0.05" value="1.25"><output></output></label>
+    <label>Columns <input id="cols" type="range" min="1" max="4" step="1" value="1"><output></output></label>
+    <label>Align
+      <select id="align"><option>left</option><option selected>center</option><option>right</option></select>
+    </label>
+    <label>Text tilt (°) <input id="tilt" type="range" min="-15" max="15" step="0.5" value="0"><output></output></label>
+    <label>Wobble <input id="wobble" type="range" min="0" max="1" step="0.05" value="0.35"><output></output></label>
+    <label>Opacity <input id="opacity" type="range" min="0.3" max="1" step="0.05" value="0.92"><output></output></label>
+    <label>Offset X <input id="ox" type="range" min="-50" max="50" step="1" value="0"><output></output></label>
+    <label>Offset Y <input id="oy" type="range" min="-50" max="50" step="1" value="0"><output></output></label>
+    <label>Margin <input id="margin" type="range" min="0" max="25" step="1" value="8"><output></output></label>
+    <label class="check"><input id="shrink" type="checkbox" checked> Shrink to fit the board</label>
+    <label class="check"><input id="guides" type="checkbox" checked> Show board outline</label>
+  </section>
+
+  <section>
+    <button id="download" class="primary">Download PNG</button>
+    <button id="downloadAll">Download all</button>
+  </section>
+</aside>
+
+<main id="stage">
+  <div id="empty">Choose one or more photos to start.</div>
+  <canvas id="view" hidden></canvas>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
