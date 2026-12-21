@@ -42,17 +42,18 @@
 
   <section aria-labelledby="h-photos">
     <div class="sec-head">
-      <h2 id="h-photos">Photos</h2>
+      <h2 id="h-photos"><span class="stepnum">1</span> Upload your photos</h2>
       <label class="link" for="file">Add</label>
     </div>
     <input id="file" type="file" accept="image/*" multiple hidden>
+    <label class="btn primary upload-cta" for="file" id="uploadCta">Upload your photos</label>
     <div id="thumbs"></div>
     <p class="hint" id="photosHint">Drop or paste images anywhere on the page.</p>
   </section>
 
   <section aria-labelledby="h-names" class="grow">
     <div class="sec-head">
-      <h2 id="h-names">Names <span class="count" id="nameCount"></span></h2>
+      <h2 id="h-names"><span class="stepnum">2</span> Names <span class="count" id="nameCount"></span></h2>
       <span class="tools">
         <button type="button" class="link" id="sortNames" title="Sort A to Z">Sort</button>
         <button type="button" class="link" id="dedupeNames" title="Remove duplicate names">Dedupe</button>
@@ -96,6 +97,12 @@ Shiina Tsukishima Midorima Wataya</textarea>
       <button type="button" class="btn primary" id="download">Download PNG</button>
     </div>
   </header>
+
+  <div id="sampleBar" role="status" hidden>
+    <span><strong>This is a sample photo.</strong> Upload your own to replace it.</span>
+    <label class="btn primary" for="file">Upload your photos</label>
+    <button type="button" class="btn" id="removeSample">Remove sample</button>
+  </div>
 
   <div id="canvasWrap">
     <div id="empty">

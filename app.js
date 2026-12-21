@@ -123,8 +123,14 @@ function selectName(k) {
   selName = k; clampSel();
   renderNameList(); updateFontPreviews(); syncPreviewPhoto(); updateHeader(); schedule();
 }
+let sample = null; // the built-in default photo, while it is still in the list
+
 // Stage header: the current name in the chosen handwriting, its position, and export state.
+// Also shows the sample-photo notice and the sidebar upload button.
 function updateHeader() {
+  const isSample = !!sample && photos.includes(sample);
+  $('sampleBar').hidden = !isSample;
+  $('uploadCta').hidden = photos.length > 0 && !isSample;
   const names = getNames(), n = names[selName] || '';
   const el = $('nowName');
   el.textContent = n || 'No names yet';
@@ -967,6 +973,11 @@ function renderThumbs() {
     del.title = 'Remove photo'; del.setAttribute('aria-label', 'Remove photo ' + (i + 1));
     del.addEventListener('click', () => removePhoto(i));
     t.append(pick, num, del);
+    if (p === sample) {
+      const tag = document.createElement('span');
+      tag.className = 'sample-tag'; tag.textContent = 'Sample';
+      t.appendChild(tag);
+    }
     box.appendChild(t);
   });
 }
@@ -989,7 +1000,6 @@ function removePhoto(i) {
   toast(`Removed ${p.name}`);
 }
 
-let sample = null; // the built-in default photo, while it is still in the list
 
 async function addPhoto(url, fileName) {
   const img = new Image();
@@ -1013,8 +1023,9 @@ async function loadDefaultPhoto() {
     sample.quad = [[0.198, 0.432], [0.722, 0.830], [0.665, 1.02], [0.14, 0.97]].map(([x, y]) => [x * w, y * h]);
     sample.aspect = clampAspect(quadAspect(sample.quad));
     sample.detected = true;
-    select(cur);  renderThumbs(); renderNameList(); syncPreviewPhoto(); schedule(); }
+    select(cur);  renderThumbs(); renderNameList(); syncPreviewPhoto(); updateHeader(); schedule(); }
 }
+$('removeSample').addEventListener('click', () => { const i = photos.indexOf(sample); if (i >= 0) removePhoto(i); });
 
 function clearDefaultPhoto() {
   photos.length = 0;
