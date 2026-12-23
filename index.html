@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fansign Maker – Handwritten Names on a Whiteboard Photo | fansign</title>
-<meta name="description" content="Free fansign maker: write names in handwriting fonts (including Japanese) onto the whiteboard in your photo. Perspective-warped, runs in your browser, no upload.">
+<meta name="description" content="Free fansign maker: write names in handwriting fonts (including Japanese, Korean and Chinese) onto the whiteboard or paper in your photo. Finds the board by itself, runs in your browser, no upload.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://fansign.bysnstudio.com/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://fansign.bysnstudio.com/">
+<meta property="og:image" content="https://fansign.bysnstudio.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A whiteboard with handwritten names in English, Japanese and Korean, next to the title fansign maker.">
 <meta property="og:site_name" content="fansign">
 <meta property="og:title" content="Fansign Maker – Handwritten Names on a Whiteboard Photo">
-<meta property="og:description" content="Free fansign maker: write names in handwriting fonts (including Japanese) onto the whiteboard in your photo. Perspective-warped, runs in your browser, no upload.">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Free fansign maker: write names in handwriting fonts (including Japanese, Korean and Chinese) onto the whiteboard or paper in your photo. Finds the board by itself, runs in your browser, no upload.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fansign Maker – Handwritten Names on a Whiteboard Photo">
-<meta name="twitter:description" content="Free fansign maker: write names in handwriting fonts (including Japanese) onto the whiteboard in your photo. Perspective-warped, runs in your browser, no upload.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"fansign","description":"Free fansign maker: write names in handwriting fonts (including Japanese) onto the whiteboard in your photo. Perspective-warped, runs in your browser, no upload.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","ja"]}</script>
+<meta name="twitter:description" content="Free fansign maker: write names in handwriting fonts (including Japanese, Korean and Chinese) onto the whiteboard or paper in your photo. Finds the board by itself, runs in your browser, no upload.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"fansign","url":"https://fansign.bysnstudio.com/","image":"https://fansign.bysnstudio.com/og.png","description":"Free fansign maker: write names in handwriting fonts (including Japanese, Korean and Chinese) onto the whiteboard or paper in your photo. Finds the board by itself, runs in your browser, no upload.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/permanent-marker-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/permanent-marker/latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   (function () {
     var t = null;
@@ -28,21 +35,30 @@
   })();
 </script>
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/fonts.js">
+<link rel="modulepreload" href="js/font-data.js">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/text.js">
+<link rel="modulepreload" href="js/geometry.js">
+<link rel="modulepreload" href="js/detect.js">
+<link rel="modulepreload" href="js/hands.js">
+<link rel="modulepreload" href="js/names.js">
 </head>
-<body>
+<body data-tab="photos">
 <noscript><p>fansign is a free web app that writes names in handwriting fonts, including Japanese, onto the whiteboard in your photo. It needs JavaScript enabled.</p></noscript>
 
 <aside id="batch" class="panel">
   <header class="brand">
     <h1>fansign</h1>
     <p>Handwrite names onto the board in your photos.</p>
-    <button type="button" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+    <button type="button" class="corner" id="openHelp" aria-label="Help and shortcuts" title="Help and shortcuts">?</button>
+    <button type="button" class="corner" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
       <svg class="sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>
       <svg class="moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 0 1 8.5 3.5a6.5 6.5 0 1 0 8 8Z"/></svg>
     </button>
   </header>
 
-  <section aria-labelledby="h-photos">
+  <section aria-labelledby="h-photos" data-tab="photos">
     <div class="sec-head">
       <h2 id="h-photos"><span class="stepnum">1</span> Upload your photos</h2>
       <button type="button" class="link" id="addPhotos">Add</button>
@@ -53,7 +69,7 @@
     <p class="hint" id="photosHint" role="status">Drop or paste images anywhere on the page.</p>
   </section>
 
-  <section aria-labelledby="h-names" class="grow">
+  <section aria-labelledby="h-names" class="grow" data-tab="names">
     <div class="sec-head">
       <h2 id="h-names"><span class="stepnum">2</span> Names <span class="count" id="nameCount"></span></h2>
       <span class="tools">
@@ -62,7 +78,7 @@
         <button type="button" class="link" id="clearNames" title="Remove all names">Clear</button>
       </span>
     </div>
-    <div id="nameList" role="listbox" aria-label="Names"></div>
+    <div id="nameList" role="list" aria-label="Names"></div>
     <div id="nameEditor">
       <textarea id="names" rows="10" spellcheck="false" aria-label="Names, one per line">Shiina
 しいな
@@ -73,9 +89,28 @@ Shiina Tsukishima Midorima Wataya</textarea>
     </div>
   </section>
 
-  <aside class="callout" aria-label="Share this site">
+  <section aria-labelledby="h-message" data-tab="names">
+    <h2 id="h-message"><span class="stepnum">3</span> Message</h2>
+    <textarea id="message" rows="2" spellcheck="false" aria-label="Message written on each board" aria-describedby="messageHint">{name}</textarea>
+    <div class="chips" aria-label="Add to message">
+      <button type="button" data-insert="{name}">{name}</button>
+      <button type="button" data-insert="♥" aria-label="Heart">♥</button>
+      <button type="button" data-insert="☆" aria-label="Star">☆</button>
+      <button type="button" data-insert="♪" aria-label="Music note">♪</button>
+      <button type="button" data-message="To {name},&#10;thank you!">To … thank you!</button>
+      <button type="button" data-message="Happy birthday&#10;{name} ♥">Happy birthday</button>
+      <button type="button" data-message="{name}さんへ">さんへ</button>
+    </div>
+    <p class="hint" id="messageHint">Written on every board. {name} becomes each name.</p>
+  </section>
+
+  <aside class="callout" aria-label="Share this site" data-tab="photos">
     <strong>♥ Enjoying fansign? Please share this site!</strong>
     <p>I want more people to find it. Send the link to your friends, post it in your cosplay and fan groups, and tell other fans.</p>
+    <div class="share-row">
+      <button type="button" class="btn" id="shareSite">Copy link</button>
+      <a class="btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffansign.bysnstudio.com%2F" target="_blank" rel="noopener">Post on Facebook</a>
+    </div>
     <p>Want your own cosplay website? Check out <a href="https://cosplay.bysnstudio.com/" target="_blank" rel="noopener">cosplay.bysnstudio.com</a>, then <a href="https://www.facebook.com/tsukishiina.cos" target="_blank" rel="noopener">message me on Facebook</a>.</p>
   </aside>
 </aside>
@@ -95,15 +130,22 @@ Shiina Tsukishima Midorima Wataya</textarea>
       </button>
     </div>
     <div class="exports">
-      <button type="button" class="btn" id="downloadAll">Download all</button>
-      <button type="button" class="btn primary" id="download">Download PNG</button>
+      <button type="button" class="icon" id="undo" aria-label="Undo" title="Undo (⌘Z / Ctrl+Z)" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 3.5 8l4 4M4 8h7.5a4.5 4.5 0 0 1 0 9H8"/></svg>
+      </button>
+      <button type="button" class="icon" id="redo" aria-label="Redo" title="Redo (⇧⌘Z / Ctrl+Y)" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4 4 4-4 4M16 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg>
+      </button>
+      <button type="button" class="btn wide" id="downloadAll">Download all</button>
+      <button type="button" class="btn primary wide" id="download">Download</button>
+      <button type="button" class="btn" id="openSave" aria-haspopup="dialog"><span class="wide">More</span><span class="narrow">Save</span></button>
     </div>
   </header>
 
   <div id="sampleBar" role="status" hidden>
-    <span><strong>These are sample photos.</strong> Upload your own to replace them.</span>
+    <span><strong>These are sample photos.</strong> <span class="wide">Upload your own to replace them.</span></span>
     <button type="button" class="btn primary" id="sampleUpload">Add your own</button>
-    <button type="button" class="btn" id="removeSample">Remove samples</button>
+    <button type="button" class="btn wide" id="removeSample">Remove samples</button>
   </div>
 
   <div id="canvasWrap">
@@ -119,32 +161,42 @@ Shiina Tsukishima Midorima Wataya</textarea>
   </div>
 
   <div id="toolbar" role="toolbar" aria-label="Board" hidden>
-    <button type="button" id="detect" title="Find the board in the photo again">Auto-detect</button>
-    <button type="button" id="resetQuad" title="Put the corners back in the middle">Reset corners</button>
-    <button type="button" id="rotate" title="Make the next edge the top of the text">Rotate text 90°</button>
+    <button type="button" id="detect" title="Find the board in the photo again"><span class="wide">Auto-detect</span><span class="narrow">Detect</span></button>
+    <button type="button" id="resetQuad" title="Put the corners back in the middle"><span class="wide">Reset corners</span><span class="narrow">Reset</span></button>
+    <button type="button" id="rotate" title="Make the next edge the top of the text"><span class="wide">Rotate text 90°</span><span class="narrow">Rotate</span></button>
+    <span class="tsep"></span>
+    <label class="toggle" title="Fill the preview with the board (Z)"><input id="zoom" type="checkbox"> Zoom</label>
     <label class="toggle"><input id="guides" type="checkbox" checked> Outline</label>
     <span class="tsep"></span>
-    <label class="toggle mask" title="Paint over hands or anything in front of the board to hide the text there (M). Hold Alt to erase."><input id="maskMode" type="checkbox"> Mask</label>
+    <label class="toggle mask" title="Paint over anything else in front of the board to hide the text there (M). Hold Alt to erase."><input id="maskMode" type="checkbox"> Mask</label>
     <label class="toggle" title="Erase mask instead of painting (or hold Alt)"><input id="maskErase" type="checkbox"> Erase</label>
-    <label class="brush" title="Brush size">Brush <input id="maskBrush" type="range" min="1" max="20" step="0.5" value="4"></label>
-    <button type="button" id="maskClear" title="Remove the mask on this photo">Clear mask</button>
+    <label class="brush" title="Brush size"><span class="wide">Brush</span> <input aria-label="Brush size" id="maskBrush" type="range" min="1" max="20" step="0.5" value="4"></label>
+    <button type="button" id="maskClear" title="Remove what you painted on this photo"><span class="wide">Clear mask</span><span class="narrow">Clear</span></button>
+    <label class="toggle" title="Find fingers, hair and sleeves in front of the board and keep the writing behind them"><input id="behind" type="checkbox" checked> <span class="wide">Behind fingers</span><span class="narrow">Fingers</span></label>
   </div>
 
   <div id="dropHint" hidden><span>Drop photos to add them</span></div>
 </main>
 
+<nav id="tabs" aria-label="Edit">
+  <button type="button" data-go="photos" aria-current="true">Photos</button>
+  <button type="button" data-go="names">Names</button>
+  <button type="button" data-go="style">Style</button>
+  <button type="button" data-go="layout">Layout</button>
+</nav>
+
 <aside id="pen" class="panel">
-  <section aria-labelledby="h-font">
+  <section aria-labelledby="h-font" data-tab="style">
     <div class="sec-head">
       <h2 id="h-font">Handwriting</h2>
       <button type="button" class="link" id="uploadFont">Upload font</button>
     </div>
     <input id="font" type="hidden" value="Architect">
     <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
-    <div id="fontList" role="listbox" aria-label="Font"></div>
+    <div id="fontList" role="group" aria-label="Font"></div>
   </section>
 
-  <section aria-labelledby="h-ink">
+  <section aria-labelledby="h-ink" data-tab="style">
     <h2 id="h-ink">Ink</h2>
     <div class="swatches" role="radiogroup" aria-label="Ink colour">
       <button type="button" class="sw" data-color="#1b1b2a" style="--c:#1b1b2a" aria-label="Black"></button>
@@ -152,6 +204,7 @@ Shiina Tsukishima Midorima Wataya</textarea>
       <button type="button" class="sw" data-color="#c4232f" style="--c:#c4232f" aria-label="Red"></button>
       <button type="button" class="sw" data-color="#18774a" style="--c:#18774a" aria-label="Green"></button>
       <button type="button" class="sw" data-color="#6b2fa8" style="--c:#6b2fa8" aria-label="Purple"></button>
+      <button type="button" class="sw" data-color="#ffffff" style="--c:#ffffff" aria-label="White" title="White, for dark boards"></button>
       <label class="sw custom" title="Custom colour"><input id="color" type="color" value="#1b1b2a" aria-label="Custom ink colour"></label>
     </div>
     <label class="range">Size <output></output><input id="size" type="range" min="4" max="60" step="0.5" value="24" data-unit="%"></label>
@@ -160,7 +213,7 @@ Shiina Tsukishima Midorima Wataya</textarea>
     <label class="range">Wobble <output></output><input id="wobble" type="range" min="0" max="1" step="0.05" value="0.35" data-unit="%" data-scale="100"></label>
   </section>
 
-  <section aria-labelledby="h-fx">
+  <section aria-labelledby="h-fx" data-tab="style">
     <h2 id="h-fx">Effects</h2>
     <div class="seg" role="radiogroup" aria-label="Stroke style" style="grid-template-columns: repeat(4, 1fr)">
       <label><input type="radio" name="stroke" value="solid" checked><span>Solid</span></label>
@@ -175,10 +228,11 @@ Shiina Tsukishima Midorima Wataya</textarea>
     <label class="check"><input id="highlight" type="checkbox"> Highlighter <input id="hlColor" type="color" value="#ffe14d" aria-label="Highlighter colour"></label>
   </section>
 
-  <section aria-labelledby="h-paper">
+  <section aria-labelledby="h-paper" data-tab="layout">
     <h2 id="h-paper">Paper</h2>
     <div class="paper">
       <select id="aspectPreset" aria-label="Paper shape">
+        <option value="auto">Auto, from the corners</option>
         <option value="1.414">A4 / A3 landscape</option>
         <option value="1.294">US Letter landscape</option>
         <option value="1.333">4 : 3</option>
@@ -191,10 +245,10 @@ Shiina Tsukishima Midorima Wataya</textarea>
       </select>
       <input id="aspect" type="number" step="0.01" min="0.2" max="5" value="1.414" aria-label="Width divided by height">
     </div>
-    <p class="hint">Width ÷ height of the board. Set it so letters aren’t stretched.</p>
+    <p class="hint">Width ÷ height of the board. Auto works it out from the corners. Pick a size if letters look stretched.</p>
   </section>
 
-  <section aria-labelledby="h-layout">
+  <section aria-labelledby="h-layout" data-tab="layout">
     <h2 id="h-layout">Layout</h2>
     <div class="seg" role="radiogroup" aria-label="Align">
       <label><input type="radio" name="align" value="left"><span>Left</span></label>
@@ -211,9 +265,55 @@ Shiina Tsukishima Midorima Wataya</textarea>
   </section>
 </aside>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="save" aria-labelledby="h-save">
+  <form method="dialog">
+    <header><h2 id="h-save">Save or share</h2><button class="corner" aria-label="Close">×</button></header>
+    <div class="seg two" role="radiogroup" aria-label="File type">
+      <label><input type="radio" name="format" value="png" checked><span>PNG, best quality</span></label>
+      <label><input type="radio" name="format" value="jpg"><span>JPG, smaller file</span></label>
+    </div>
+    <div class="save-grid">
+      <button type="button" class="btn primary" id="shareOne" hidden>Share this photo</button>
+      <button type="button" class="btn" id="shareAll" hidden>Share all</button>
+      <button type="button" class="btn" id="saveOne">Download this photo</button>
+      <button type="button" class="btn" id="saveAll">Download all</button>
+      <button type="button" class="btn" id="copyOne" hidden>Copy this photo</button>
+    </div>
+    <p class="hint" id="shareHint" hidden>To put photos in your phone’s gallery, choose Share, then Save Image.</p>
+  </form>
+</dialog>
 
-<script src="default-image.js"></script>
-<script src="app.js"></script>
+<dialog id="help" aria-labelledby="h-help">
+  <form method="dialog">
+    <header><h2 id="h-help">How fansign works</h2><button class="corner" aria-label="Close">×</button></header>
+    <ol>
+      <li><strong>Add your photos.</strong> Use photos of someone holding a blank whiteboard or sheet of paper. fansign finds the board; drag a corner if it is off.</li>
+      <li><strong>Type the names,</strong> one per line. Each name goes on its own copy of a photo. Tap the small photo next to a name to use a different one.</li>
+      <li><strong>Change the message</strong> if you want more than the name, then choose the handwriting and ink.</li>
+      <li><strong>Save</strong> one photo or all of them at once.</li>
+    </ol>
+    <h3>Good to know</h3>
+    <ul>
+      <li>Your photos stay on your device. Nothing is uploaded, and photos are gone when you close the page, so save them first.</li>
+      <li>The writing goes behind fingers that cover the board. If it misses one, turn on <strong>Mask</strong> and paint over it; if it hides too much, use <strong>Erase</strong>.</li>
+      <li>On a black board, use white ink.</li>
+    </ul>
+    <h3>Keyboard</h3>
+    <dl class="keys">
+      <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous or next name</dd></div>
+      <div><dt><kbd>⌘/Ctrl</kbd> <kbd>S</kbd></dt><dd>Download this photo</dd></div>
+      <div><dt><kbd>⌘/Ctrl</kbd> <kbd>Z</kbd></dt><dd>Undo (add <kbd>Shift</kbd> to redo)</dd></div>
+      <div><dt><kbd>⌘/Ctrl</kbd> <kbd>V</kbd></dt><dd>Paste a photo</dd></div>
+      <div><dt><kbd>Z</kbd></dt><dd>Zoom to the board</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Mask on or off. Hold <kbd>Alt</kbd> to erase</dd></div>
+      <div><dt><kbd>1</kbd> to <kbd>4</kbd></dt><dd>With the preview focused, pick a corner, then move it with the arrow keys</dd></div>
+      <div><dt>Double-click</dt><dd>Reset a slider</dd></div>
+    </dl>
+  </form>
+</dialog>
+
+<div id="toast"><span id="toastText" role="status" aria-live="polite"></span><button type="button" id="toastAction" hidden></button></div>
+
+<script type="module" src="app.js"></script>
 </body>
 </html>

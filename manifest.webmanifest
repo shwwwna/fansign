@@ -1,0 +1,15 @@
+{
+  "name": "fansign maker",
+  "short_name": "fansign",
+  "description": "Write names in handwriting onto the board in your photo.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#46494e",
+  "theme_color": "#3b3e43",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
