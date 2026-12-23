@@ -11,3 +11,8 @@ Static site, no build step: open `index.html` through any static server (e.g. `p
 - While you drag a corner, a magnifier shows the photo at 4× so you can line it up with the board's edge.
 - ↑/↓ step through names; ⌘S / Ctrl+S downloads the current one. Double-click a slider to reset it.
 - Style settings and the name list are remembered in this browser. Photos are not stored.
+
+## Keyboard
+
+- Tab to a name and press Enter to select it. ↑/↓ step through names.
+- Tab to the preview, press 1 to 4 to pick a board corner, then use the arrow keys (hold Shift for bigger steps).

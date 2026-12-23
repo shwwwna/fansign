@@ -64,6 +64,7 @@ function renderNameList() {
     const label = document.createElement('span'); label.className = 'n'; label.textContent = n;
     label.style.fontFamily = `"${$('font').value}", "Caveat", cursive`;
     label.title = n;
+    if (/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(n)) label.lang = 'ja';
     row.append(idx, label);
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'del'; del.textContent = '×';
@@ -73,7 +74,7 @@ function renderNameList() {
       // thumbnail of the photo this name goes on; the invisible select on top changes it
       const i = photoFor(k);
       const ph = document.createElement('span'); ph.className = 'ph'; ph.title = 'Change the photo for this name';
-      const im = document.createElement('img'); im.src = photos[i].url; im.alt = '';
+      const im = document.createElement('img'); im.src = photos[i].url; im.alt = ''; im.width = 30; im.height = 30;
       const num = document.createElement('span'); num.textContent = i + 1;
       const sel = document.createElement('select');
       sel.setAttribute('aria-label', `Photo for ${n}`);
@@ -85,7 +86,12 @@ function renderNameList() {
       row.appendChild(ph);
     }
     row.appendChild(del);
+    row.tabIndex = 0;
     row.addEventListener('click', () => selectName(k));
+    row.addEventListener('keydown', (e) => {
+      if (e.target !== row || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); selectName(k);
+    });
     box.appendChild(row);
   });
   box.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
@@ -120,8 +126,11 @@ $('clearNames').addEventListener('click', () => {
   setNames([]);
 });
 function selectName(k) {
+  const hadFocus = $('nameList').contains(document.activeElement);
   selName = k; clampSel();
   renderNameList(); updateFontPreviews(); syncPreviewPhoto(); updateHeader(); schedule();
+  // keep keyboard focus on the row after the list is rebuilt
+  if (hadFocus) document.querySelector('#nameList .nameRow.active')?.focus({ preventScroll: true });
 }
 let samples = []; // the built-in sample photos, while they are still in the list
 
@@ -653,7 +662,7 @@ function drawOverlay(ctx, p, k) {
   ctx.restore();
   ctx.save();
   q.forEach(([x, y], i) => {
-    const r = (i === hoverCorner || i === dragging ? 10 : 8) * k;
+    const r = (i === hoverCorner || i === dragging || (i === kbCorner && document.activeElement === view) ? 10 : 8) * k;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = '#fff'; ctx.fill();
     ctx.lineWidth = 2.5 * k; ctx.strokeStyle = i === 0 ? INK_RED : INK_BLUE; ctx.stroke();
@@ -963,7 +972,7 @@ function renderThumbs() {
     const pick = document.createElement('button');
     pick.type = 'button'; pick.className = 'pick'; pick.title = p.fileName;
     const im = document.createElement('img');
-    im.src = p.url; im.alt = p.fileName;
+    im.src = p.url; im.alt = p.fileName; im.width = 96; im.height = 96;
     pick.appendChild(im);
     pick.addEventListener('click', () => { assign[selName] = i; select(i); renderNameList(); schedule(); });
     const num = document.createElement('span');
@@ -1042,6 +1051,9 @@ function clearDefaultPhotos() {
 async function addFiles(list) {
   const files = [...list].filter((f) => f.type.startsWith('image/'));
   if (!files.length) return;
+  const hint = $('photosHint'), idleHint = hint.textContent;
+  hint.textContent = 'Reading photos and finding the board…';
+  await new Promise((r) => requestAnimationFrame(() => r()));
   if (samples.length) clearDefaultPhotos();
   let added = 0, found = 0;
   for (const file of files) {
@@ -1051,11 +1063,15 @@ async function addFiles(list) {
     if (p.detected) found++;
   }
   renderThumbs(); renderNameList(); syncPreviewPhoto(); updateHeader(); schedule();
+  hint.textContent = idleHint;
   if (!added) toast('Those files could not be opened as images.');
   else if (found === added) toast(added === 1 ? 'Board found. Drag the corners to adjust it.' : `Added ${added} photos. Found the board in each one.`);
   else toast(`Added ${added} photo${added > 1 ? 's' : ''}. Drag the corners to fit the board in ${added - found === 1 ? 'one of them' : (added - found) + ' of them'}.`);
 }
 $('file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+// Every upload control is a real button that opens the hidden file input (a label cannot take keyboard focus).
+for (const id of ['uploadCta', 'sampleUpload', 'emptyChoose', 'addPhotos']) $(id).addEventListener('click', () => $('file').click());
+$('uploadFont').addEventListener('click', () => $('fontFile').click());
 
 let dragDepth = 0;
 const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -1174,6 +1190,21 @@ view.addEventListener('pointermove', (ev) => {
   p.quad[dragging] = clampCorner(p, x, y);
   schedule();
 });
+// Keyboard corner editing: focus the preview, press 1 to 4 to pick a corner, arrows to move it (Shift for bigger steps).
+let kbCorner = 0;
+view.addEventListener('focus', () => schedule());
+view.addEventListener('blur', () => schedule());
+view.addEventListener('keydown', (ev) => {
+  const p = photos[cur]; if (!p) return;
+  if (/^[1-4]$/.test(ev.key)) { kbCorner = +ev.key - 1; ev.preventDefault(); schedule(); return; }
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+  if (!dir) return;
+  ev.preventDefault();
+  const step = (ev.shiftKey ? 10 : 2) * imgPerCss(p);
+  const [x, y] = p.quad[kbCorner];
+  p.quad[kbCorner] = clampCorner(p, x + dir[0] * step, y + dir[1] * step);
+  p.pad = null; schedule();
+});
 const endDrag = () => {
   if (dragging >= 0 && photos[cur]) photos[cur].pad = null; // let the padding fit the new corners
   dragging = -1; painting = null;
@@ -1255,7 +1286,7 @@ $('downloadAll').addEventListener('click', async () => {
 // ↑/↓ (or ←/→) step through names, ⌘S / Ctrl+S downloads the current one.
 document.addEventListener('keydown', (ev) => {
   if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); if (!$('download').disabled) $('download').click(); return; }
-  if (ev.target.closest('input, textarea, select') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.target.closest('input, textarea, select') || ev.target === view || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
   if (step) { ev.preventDefault(); selectName(selName + step); }
 });

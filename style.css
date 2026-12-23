@@ -275,6 +275,7 @@ kbd { font: inherit; font-size: .92em; padding: 1px 5px; border-radius: 4px; bor
   box-shadow: inset 0 0 0 1px rgba(128,128,128,.55);
 }
 .sw[aria-checked=true] { box-shadow: 0 0 0 2px var(--board), 0 0 0 4px var(--c); }
+/* The rainbow marks the custom-colour picker, not an ink: it shows that the swatch opens a picker. */
 .sw.custom {
   position: relative; overflow: hidden; cursor: pointer;
   background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
@@ -372,7 +373,7 @@ kbd { font: inherit; font-size: .92em; padding: 1px 5px; border-radius: 4px; bor
 #nameList { max-height: 40vh; }
 
 /* share callout */
-.callout { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue-wash); color: var(--graphite); font-size: 13px; line-height: 1.45; flex: none; }
+.callout { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--tray-2); border-radius: 8px; background: var(--board-2); color: var(--graphite); font-size: 13px; line-height: 1.45; flex: none; }
 .callout strong { display: block; margin-bottom: 4px; font-size: 14px; }
 .callout p { margin: 6px 0 0; }
 .callout a { color: var(--blue-ink); font-weight: 600; }
@@ -415,3 +416,14 @@ kbd { font: inherit; font-size: .92em; padding: 1px 5px; border-radius: 4px; bor
 #sampleBar[hidden] { display: none; }
 #sampleBar span { flex: 1; min-width: 200px; }
 #sampleBar .btn:not(.primary) { background: #fff; color: #451a03; border-color: rgba(69,26,3,.25); }
+/* dark theme: the sample notice and step numbers keep their contrast */
+:root[data-theme=dark] #sampleBar { background: #3a2c0c; color: #fde68a; }
+:root[data-theme=dark] #sampleBar .btn:not(.primary) { background: var(--surface); color: #fde68a; border-color: rgba(253,230,138,.35); }
+:root[data-theme=dark] .stepnum { color: #0e0f11; }
+/* touch: tap targets at least 44px */
+@media (pointer: coarse) {
+  .btn, .link, .icon, #themeToggle, .sw, .seg span, .thumb .del, .nameRow .del { min-width: 44px; min-height: 44px; }
+  .thumb .del, .nameRow .del { display: inline-grid; place-items: center; }
+  .thumb .del { width: 44px; height: 44px; top: -12px; right: -12px; }
+  .nameRow { min-height: 44px; }
+}

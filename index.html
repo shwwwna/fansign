@@ -45,12 +45,12 @@
   <section aria-labelledby="h-photos">
     <div class="sec-head">
       <h2 id="h-photos"><span class="stepnum">1</span> Upload your photos</h2>
-      <label class="link" for="file">Add</label>
+      <button type="button" class="link" id="addPhotos">Add</button>
     </div>
     <input id="file" type="file" accept="image/*" multiple hidden>
-    <label class="btn primary upload-cta" for="file" id="uploadCta">Upload your photos</label>
+    <button type="button" class="btn primary upload-cta" id="uploadCta">Choose photos</button>
     <div id="thumbs"></div>
-    <p class="hint" id="photosHint">Drop or paste images anywhere on the page.</p>
+    <p class="hint" id="photosHint" role="status">Drop or paste images anywhere on the page.</p>
   </section>
 
   <section aria-labelledby="h-names" class="grow">
@@ -102,7 +102,7 @@ Shiina Tsukishima Midorima Wataya</textarea>
 
   <div id="sampleBar" role="status" hidden>
     <span><strong>These are sample photos.</strong> Upload your own to replace them.</span>
-    <label class="btn primary" for="file">Upload your photos</label>
+    <button type="button" class="btn primary" id="sampleUpload">Add your own</button>
     <button type="button" class="btn" id="removeSample">Remove samples</button>
   </div>
 
@@ -112,10 +112,10 @@ Shiina Tsukishima Midorima Wataya</textarea>
         <span class="sign-text">Your photo here</span>
       </div>
       <p>Add a photo of someone holding a whiteboard or sheet of paper. fansign finds the board and writes each name on it.</p>
-      <label class="btn primary" for="file">Choose photos</label>
+      <button type="button" class="btn primary" id="emptyChoose">Choose photos</button>
       <p class="hint">You can also drop images here or paste one with <kbd>⌘V</kbd>.</p>
     </div>
-    <canvas id="view" hidden aria-label="Preview. Drag the four corner handles to fit the board."></canvas>
+    <canvas id="view" hidden tabindex="0" role="application" aria-label="Board preview. Drag the corners, or focus this and press 1 to 4 to pick a corner, then use the arrow keys (Shift for bigger steps)."></canvas>
   </div>
 
   <div id="toolbar" role="toolbar" aria-label="Board" hidden>
@@ -137,7 +137,7 @@ Shiina Tsukishima Midorima Wataya</textarea>
   <section aria-labelledby="h-font">
     <div class="sec-head">
       <h2 id="h-font">Handwriting</h2>
-      <label class="link" for="fontFile">Upload font</label>
+      <button type="button" class="link" id="uploadFont">Upload font</button>
     </div>
     <input id="font" type="hidden" value="Architect">
     <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
