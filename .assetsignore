@@ -1,0 +1,9 @@
+# not part of the website
+.git
+.gitignore
+.wrangler
+.assetsignore
+node_modules
+wrangler.jsonc
+tests
+tools

@@ -1,0 +1,9 @@
+{
+  // Cloudflare: serves this folder as it is. The same settings Cloudflare used to work out on every deploy.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "fansign",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." },
+  "previews": {} // needed for preview links on branches
+}
