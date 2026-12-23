@@ -43,4 +43,6 @@ node --test tests/unit.test.mjs
 node tests/browser.mjs
 ```
 
+Cloudflare publishes `main` to the live site and gives every other branch its own preview link. `wrangler.jsonc` holds the settings, and `.assetsignore` lists what stays off the website.
+
 `tools/build-fonts.mjs` rebuilds `fonts/` and `js/font-data.js` from the Fontsource packages. `tools/build-images.mjs` redraws the share image and app icons. Each font's licence is in its folder.
