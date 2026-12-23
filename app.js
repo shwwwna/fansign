@@ -123,12 +123,12 @@ function selectName(k) {
   selName = k; clampSel();
   renderNameList(); updateFontPreviews(); syncPreviewPhoto(); updateHeader(); schedule();
 }
-let sample = null; // the built-in default photo, while it is still in the list
+let samples = []; // the built-in sample photos, while they are still in the list
 
 // Stage header: the current name in the chosen handwriting, its position, and export state.
 // Also shows the sample-photo notice and the sidebar upload button.
 function updateHeader() {
-  const isSample = !!sample && photos.includes(sample);
+  const isSample = samples.some((s) => photos.includes(s));
   $('sampleBar').hidden = !isSample;
   $('uploadCta').hidden = photos.length > 0 && !isSample;
   const names = getNames(), n = names[selName] || '';
@@ -973,7 +973,7 @@ function renderThumbs() {
     del.title = 'Remove photo'; del.setAttribute('aria-label', 'Remove photo ' + (i + 1));
     del.addEventListener('click', () => removePhoto(i));
     t.append(pick, num, del);
-    if (p === sample) {
+    if (samples.includes(p)) {
       const tag = document.createElement('span');
       tag.className = 'sample-tag'; tag.textContent = 'Sample';
       t.appendChild(tag);
@@ -989,7 +989,7 @@ function removePhoto(i) {
     if (assign[k] === i) delete assign[k];
     else if (assign[k] > i) assign[k]--;
   }
-  if (p === sample) sample = null;
+  samples = samples.filter((s) => s !== p);
   baseCache = null;
   if (!photos.length) {
     cur = -1; view.hidden = true; $('toolbar').hidden = true; $('empty').hidden = false;
@@ -1012,32 +1012,37 @@ async function addPhoto(url, fileName) {
   return p;
 }
 
-// Sample photo shown until the user uploads their own.
-async function loadDefaultPhoto() {
-  if (!window.DEFAULT_PHOTO) return;
-  sample = await addPhoto(window.DEFAULT_PHOTO, 'sample.jpg');
-  if (sample) {
-    // Detection can't separate the sheet from the white wall in this photo, so the corners are set by hand
-    // (fractions of the image; the sheet runs off the bottom of the frame).
-    const { w, h } = sample;
-    sample.quad = [[0.198, 0.432], [0.722, 0.830], [0.665, 1.02], [0.14, 0.97]].map(([x, y]) => [x * w, y * h]);
-    sample.aspect = clampAspect(quadAspect(sample.quad));
-    sample.detected = true;
-    select(cur);  renderThumbs(); renderNameList(); syncPreviewPhoto(); updateHeader(); schedule(); }
+// Sample photos shown until the user uploads their own. Corners are set by hand because detection
+// can't separate the sheet from the white wall in these photos (quads are fractions of each image).
+async function loadDefaultPhotos() {
+  if (!window.DEFAULT_PHOTOS) return;
+  for (const s of window.DEFAULT_PHOTOS) {
+    const p = await addPhoto(s.url, s.fileName);
+    if (!p) continue;
+    p.quad = s.quad.map(([x, y]) => [x * p.w, y * p.h]);
+    p.aspect = clampAspect(quadAspect(p.quad));
+    p.detected = true;
+    samples.push(p);
+  }
+  if (samples.length) { select(cur); renderThumbs(); renderNameList(); syncPreviewPhoto(); updateHeader(); schedule(); }
 }
-$('removeSample').addEventListener('click', () => { const i = photos.indexOf(sample); if (i >= 0) removePhoto(i); });
+$('removeSample').addEventListener('click', () => {
+  const gone = samples.filter((s) => photos.includes(s));
+  samples = [];
+  gone.forEach((p) => removePhoto(photos.indexOf(p)));
+});
 
-function clearDefaultPhoto() {
+function clearDefaultPhotos() {
   photos.length = 0;
   assign.length = 0;
-  cur = -1; baseCache = null; sample = null;
+  cur = -1; baseCache = null; samples = [];
 }
 
-// Add photos from the file picker, a drop or a paste. The sample photo makes way for the first real one.
+// Add photos from the file picker, a drop or a paste. The sample photos make way for the first real ones.
 async function addFiles(list) {
   const files = [...list].filter((f) => f.type.startsWith('image/'));
   if (!files.length) return;
-  if (sample) clearDefaultPhoto();
+  if (samples.length) clearDefaultPhotos();
   let added = 0, found = 0;
   for (const file of files) {
     const p = await addPhoto(URL.createObjectURL(file), file.name || 'pasted image.png');
@@ -1268,4 +1273,4 @@ syncOutputs();
 renderNameList();
 updateFontPreviews();
 updateHeader();
-loadDefaultPhoto();
+loadDefaultPhotos();
