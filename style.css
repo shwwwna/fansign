@@ -384,6 +384,9 @@ kbd { font: inherit; font-size: .92em; padding: 1px 5px; border-radius: 4px; bor
 .callout strong { display: block; margin-bottom: 4px; font-size: 14px; }
 .callout p { margin: 6px 0 0; }
 .callout a { color: var(--blue-ink); font-weight: 600; }
+.made-by { margin: -10px 18px 10px; text-align: center; font-size: 13px; }
+.made-by a { display: inline-block; padding: 13px 8px; color: var(--graphite-2); text-decoration: none; }
+.made-by span { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 
 /* names: tools, remove button, handwriting preview */
 .sec-head .tools { display: flex; gap: 10px; }
